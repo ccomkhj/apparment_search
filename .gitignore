@@ -1,0 +1,18 @@
+# Everything personal lives in workspace/: who you are, what you can pay, your documents,
+# who you wrote to. This repository is public. Never commit it.
+/workspace/
+/workspace*/
+*.pdf
+.env*
+!.env.example
+
+node_modules
+.eve
+.vercel
+.next
+.output
+.nitro
+dist
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,39 @@
+{
+  "name": "apartment-search",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds apartments that fit you, writes to the landlords once, and tells you what it did. Built on Next.js and eve.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "browser": "node --env-file-if-exists=.env.local scripts/browser.mjs",
+    "dev": "next dev -H 127.0.0.1",
+    "build": "eve build && next build",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ai": "^7.0.172",
+    "chrome-devtools-mcp": "^1.17.0",
+    "eve": "^1.11.0",
+    "next": "^16.5.1",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
