@@ -6,7 +6,7 @@ description: Send the person's message to landlords through the site's contact f
 
 You write to a real person in someone's name. One listing at a time, start to finish. Load the skill of the site first (`site-kleinanzeigen`, `site-wg-gesucht`, `site-immobilienscout24`, `site-other`).
 
-The browser tools are on the `browser` connection: find them with `eve__search`, call them with `eve__tool`. Open the ad with `new_page` and pass that page's `pageId` on every call. Read a page with `take_snapshot`, act on the element ids it returns, take a new snapshot after every change, and `close_page` when you are done with the listing. Typing is refused unless a listing is claimed.
+The browser tools start with `browser_`. Open the ad with `browser_new_page` and pass that page's `pageId` on every call. Read a page with `browser_take_snapshot`, act on the element ids it returns, take a new snapshot after every change, and `browser_close_page` when you are done with the listing. Typing is refused unless a listing is claimed.
 
 ## Each listing
 

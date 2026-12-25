@@ -63,7 +63,7 @@ pre.text { white-space: pre-wrap; font: inherit; margin: 0; }
 .msg p:last-child { margin: 0; }
 .tool { font-size: 13px; color: var(--mute); }
 .composer { display: flex; gap: 8px; margin-top: 20px; }
-.composer input { flex: 1; }
+.composer input { flex: 1; min-width: 0; }
 .saved { color: var(--ok); }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .field > span { font-weight: 600; }

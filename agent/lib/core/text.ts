@@ -43,10 +43,8 @@ export const shortHash = (text: string, n = 10) => createHash("sha1").update(tex
 export const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 export const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
-export const timezone = () => process.env.APARTMENT_TIMEZONE || "Europe/Berlin";
-
 /** The local calendar day. APARTMENT_TODAY pins it (tests). */
-export const today = (): string => process.env.APARTMENT_TODAY || new Intl.DateTimeFormat("en-CA", { timeZone: timezone() }).format(new Date());
+export const today = (): string => process.env.APARTMENT_TODAY || new Intl.DateTimeFormat("en-CA").format(new Date());
 
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86400000);
 export const euro = (n?: number | null) => (n == null ? "?" : `€${Math.round(n).toLocaleString("en-US")}`);

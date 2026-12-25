@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
-import { withEve } from "eve/next";
 
-const nextConfig: NextConfig = {
+export default {
   agentRules: false,
+  serverExternalPackages: ["playwright-core"],
   experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "21mb" } }, // document uploads
-};
-
-// Runs the agent in ./agent next to the app and forwards /eve/v1/* to it.
-export default withEve(nextConfig);
+} satisfies NextConfig;

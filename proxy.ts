@@ -1,8 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 // The dashboard shows one person's apartment search and documents. It is closed unless APARTMENT_PASSWORD is set,
-// except on a local dev server. The agent's own routes (/eve/*) check the same credentials
-// in agent/channels/eve.ts, with the same realm, so the browser signs in once.
+// except on a local dev server. /api/mcp is the agent's door to our tools and checks the key of the current run instead.
 export function proxy(request: NextRequest) {
   const password = process.env.APARTMENT_PASSWORD;
   if (!password) {
@@ -17,4 +16,4 @@ export function proxy(request: NextRequest) {
   return new NextResponse("Authentication required.", { status: 401, headers: { "WWW-Authenticate": 'Basic realm="apartment-search", charset="UTF-8"' } });
 }
 
-export const config = { matcher: ["/((?!eve/|_next/|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!api/mcp$|_next/|favicon.ico).*)"] };

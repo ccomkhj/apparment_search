@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { answer, approve, markContactedByHand, PERSON_STATUSES, resolveUnclear, skip } from "../agent/lib/applications";
+import { decide as decidePending, newChat, say, startUnattended, stop } from "../agent/lib/claude/runs";
 import { readListings, scanSite, addByUrl } from "../agent/lib/browser/scan";
 import { change, view, writeSettings, type Context } from "../agent/lib/core/context";
 import { initWorkspace } from "../agent/lib/core/init";
@@ -44,6 +45,22 @@ export const setStatus = async (f: FormData) =>
     ctx.store.setStatus(l, status, { by: "person" });
   }, "Saved.");
 export const answerQuestion = async (f: FormData) => run("/", async () => void (await change((ctx) => answer(ctx, text(f, "key"), text(f, "value")))));
+
+export const runDaily = async () => run("/chat", async () => (await startUnattended("daily"), "The daily run has started."));
+export const sendNow = async () => run("/chat", async () => (await startUnattended("send"), "The agent is writing to the flats you approved."));
+
+/** For the Agent page, which stays where it is: returns what went wrong, if anything. */
+const quietly = async (fn: () => unknown) => {
+  try {
+    await fn();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+};
+export const sayToAgent = async (message: string) => quietly(() => (typeof message === "string" && message.trim() ? say(message.trim().slice(0, 8000)) : undefined));
+export const answerPending = async (id: string, yes: boolean) => quietly(() => decidePending(id, yes === true));
+export const stopAgent = async () => quietly(stop);
+export const startNewChat = async () => quietly(newChat);
 
 export const searchNow = async () =>
   run("/", async () => {

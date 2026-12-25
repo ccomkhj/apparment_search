@@ -1,5 +1,5 @@
 // `npm start`: everything in one go. First start creates a password; the app is rebuilt when the
-// code or the schedule changed; the agent's Chrome, the dashboard and the daily run stay up until
+// code changed; the agent's Chrome, the dashboard and the daily run stay up until
 // this is stopped.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -21,19 +21,18 @@ if (!process.env.APARTMENT_PASSWORD) {
   chmodSync(envFile, 0o600);
   process.env.APARTMENT_PASSWORD = password;
 }
-const port = process.env.PORT || "3000";
+const port = (process.env.PORT ||= "3000"); // the app tells Claude Code where to find it
 const node = (script, args) => [process.execPath, [path.join(root, "node_modules", script), ...args]];
 
 const newest = (dir) => (existsSync(dir) ? Math.max(0, ...readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => statSync(path.join(e.parentPath, e.name)).mtimeMs)) : 0);
-const files = ["package.json", "package-lock.json", "next.config.ts", "proxy.ts"].filter(existsSync).map((f) => statSync(f).mtimeMs);
-const want = JSON.stringify({ code: Math.max(newest("agent"), newest("app"), ...files), cron: process.env.APARTMENT_CRON ?? "", zone: process.env.APARTMENT_TIMEZONE ?? "" });
+const files = ["package.json", "package-lock.json", "next.config.ts", "proxy.ts", "instrumentation.ts"].filter((f) => existsSync(f)).map((f) => statSync(f).mtimeMs);
+const want = JSON.stringify({ code: Math.max(newest("agent"), newest("app"), ...files) });
 const stamp = path.join(root, ".next", "apartment-build.json");
 if (!existsSync(stamp) || readFileSync(stamp, "utf8") !== want) {
   console.log("Building the app (about a minute, only after changes) ...");
-  for (const [cmd, args] of [node("eve/bin/eve.js", ["build"]), node("next/dist/bin/next", ["build"])]) {
-    const r = spawnSync(cmd, args, { stdio: ["ignore", "inherit", "inherit"] });
-    if (r.status !== 0) process.exit(r.status ?? 1);
-  }
+  const [cmd, args] = node("next/dist/bin/next", ["build"]);
+  const built = spawnSync(cmd, args, { stdio: ["ignore", "inherit", "inherit"] });
+  if (built.status !== 0) process.exit(built.status ?? 1);
   mkdirSync(path.dirname(stamp), { recursive: true });
   writeFileSync(stamp, want);
 }
@@ -60,5 +59,4 @@ for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => {
 keep("The browser connection", process.execPath, [path.join(root, "scripts", "browser.mjs")]);
 const [cmd, args] = node("next/dist/bin/next", ["start", "-H", "127.0.0.1", "-p", port]);
 keep("The app", cmd, args);
-if (!process.env.AI_GATEWAY_API_KEY) console.log("\nNo AI_GATEWAY_API_KEY in .env.local: searching and filtering work, but the agent (interview, judging, sending) needs a model.");
 console.log(`\nDashboard: http://localhost:${port}\nUser:      ${process.env.APARTMENT_USER || "me"}\nPassword:  ${process.env.APARTMENT_PASSWORD}\n\nLog in to your apartment sites once, in the Chrome window that just opened.\n`);

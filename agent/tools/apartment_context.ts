@@ -1,4 +1,4 @@
-import { defineTool } from "eve/tools";
+import { defineTool } from "../lib/tool";
 import { z } from "zod";
 import { recoverStale, sentToday } from "../lib/applications";
 import { change, exists } from "../lib/core/context";

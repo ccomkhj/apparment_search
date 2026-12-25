@@ -7,11 +7,8 @@
 !.env.example
 
 node_modules
-.eve
 .vercel
 .next
-.output
-.nitro
 dist
 .DS_Store
 *.tsbuildinfo

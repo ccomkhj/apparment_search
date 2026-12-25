@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { exists, view } from "../agent/lib/core/context";
+import { nextTime, runTimes } from "../agent/lib/claude/schedule";
 import { health } from "../agent/lib/core/health";
 import { report } from "../agent/lib/report";
 import { Decide, FlatCard, Notice, type Query } from "./_components/ui";
-import { answerQuestion, searchNow, start, wasNotSent, wasSent } from "./actions";
+import { answerQuestion, runDaily, searchNow, sendNow, start, wasNotSent, wasSent } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
@@ -16,6 +17,7 @@ export default async function Today({ searchParams }: { searchParams: Query }) {
   return view(async (ctx) => {
     const h = await health(ctx);
     const r = report(ctx);
+    const next = nextTime(new Date(), runTimes()).toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" });
     const waiting = r.unclear.length + r.questions.length + r.waiting.length + r.maybe.length;
     return (
       <>
@@ -59,7 +61,7 @@ export default async function Today({ searchParams }: { searchParams: Query }) {
         ))}
         {[...r.waiting, ...r.maybe].map((l) => <FlatCard key={l.id} ctx={ctx} flat={l} tone="need"><Decide id={l.id} /></FlatCard>)}
 
-        {r.queued.length > 0 && <><h2>Next to be written to</h2><p className="note">On the next daily run. Good flats go fast: ask the <Link href="/chat">agent</Link> to write to them now.</p></>}
+        {r.queued.length > 0 && <><h2>Next to be written to</h2><form action={sendNow} className="actions" style={{ margin: "0 0 12px" }}><button className="primary" disabled={!h.can_send || !h.agent}>Write to them now</button><span className="note">Otherwise on the next daily run.</span></form></>}
         {r.queued.map(({ listing, blockers }) => <FlatCard key={listing.id} ctx={ctx} flat={listing}>{blockers.length > 0 && <p className="note">Held up: {blockers.join("; ")}</p>}</FlatCard>)}
         {r.sent.length > 0 && <h2>Sent today</h2>}
         {r.sent.map((l) => <FlatCard key={l.id} ctx={ctx} flat={l} tone="done" />)}
@@ -72,7 +74,11 @@ export default async function Today({ searchParams }: { searchParams: Query }) {
           </table></div>
         ) : <p className="note">Nothing searched yet today.</p>}
         {r.filter_reasons.length > 0 && <p className="note">Filtered out: {r.filter_reasons.map(([why, n]) => `${why} (${n})`).join(", ")}. <Link href="/flats?show=filtered">Look through them</Link></p>}
-        <form action={searchNow} className="actions"><button disabled={!h.can_search}>Search all sites now</button><span className="note">Takes a few minutes. Reads only, sends nothing.</span></form>
+        <div className="actions">
+          <form action={runDaily}><button disabled={!h.can_search || !h.agent}>Do the daily run now</button></form>
+          <form action={searchNow}><button disabled={!h.can_search}>Only search</button></form>
+          <span className="note">Next daily run: {next}. Only searching takes a few minutes, sends nothing and does not use your Claude plan.</span>
+        </div>
         {r.notes.length > 0 && <><h2>Notes from the agent</h2><ul>{r.notes.map((n, i) => <li key={i}>{n}</li>)}</ul></>}
       </>
     );

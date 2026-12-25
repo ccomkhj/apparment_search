@@ -1,4 +1,4 @@
-import { defineTool } from "eve/tools";
+import { defineTool } from "../lib/tool";
 import { z } from "zod";
 import { view } from "../lib/core/context";
 import { gate } from "../lib/applications";
